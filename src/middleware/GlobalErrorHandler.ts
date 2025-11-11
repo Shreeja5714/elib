@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { HttpError } from "http-errors";
-import { config } from "src/config/config";
+import { config } from "../config/config.ts";
 
 const globalErrorHandler = (
     err:HttpError, req:Request, res: Response, next:NextFunction) => {

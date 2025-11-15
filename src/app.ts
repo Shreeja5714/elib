@@ -3,6 +3,7 @@ import globalErrorHandler from './middleware/GlobalErrorHandler.ts';
 import createHttpError from 'http-errors';
 import userRouter from './config/user/userRouter.ts';
 const app = express();
+app.use(express.json());
 //Routs
 //http methods: get , post , put , delete
 app.get('/',(req,res,next)=>{

@@ -5,6 +5,7 @@ import bcrypt from 'bcrypt';
 import pkg from 'jsonwebtoken';
 const { sign } = pkg;
 import { config } from "../config.ts";
+import { User } from "./usertype.ts";
 const CreateUser = async (req : Request,res : Response,next: NextFunction) => {
     
     const {name, email, password} = req.body;
@@ -14,22 +15,29 @@ if(!name || !email || !password) {
     return next(error) ;
 }
 //Database call
-
+try {
 const user = await userModle.findOne({ email });
 if(user){
     const error = createHttpError(409, 'User already exists');
     return next(error);
+}}catch(err){
+    return next(createHttpError(500, 'Error checking existing user'));
 }
 //process
 //  pasword hashing
 const hashedPassword = await  bcrypt.hash(password,4);
-const newUser = await userModle.create({
+let newUser : User;
+try{
+newUser = await userModle.create({
     name,
     email,
     password: hashedPassword,
 });
+}catch(err){
+    return next (createHttpError(500, 'Error creating user'));}
 //token generation
-const token = sign({
+try {
+    const token = sign({
     sub: newUser._id}, 
     config.jwtSecret as string,
     {expiresIn:'7d'}
@@ -38,5 +46,8 @@ const token = sign({
 //response
 
     res.json({accessToken: token });
+} catch (err) {
+    return next(createHttpError(500, 'Error generating token'));
+}
 }
 export {CreateUser};

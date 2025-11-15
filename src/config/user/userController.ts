@@ -20,6 +20,7 @@ const user = await userModle.findOne({ email });
 if(user){
     const error = createHttpError(409, 'User already exists');
     return next(error);
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 }}catch(err){
     return next(createHttpError(500, 'Error checking existing user'));
 }
@@ -33,6 +34,7 @@ newUser = await userModle.create({
     email,
     password: hashedPassword,
 });
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 }catch(err){
     return next (createHttpError(500, 'Error creating user'));}
 //token generation
@@ -45,9 +47,13 @@ try {
 
 //response
 
-    res.json({accessToken: token });
+    res.status(201).json({accessToken: token });
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 } catch (err) {
     return next(createHttpError(500, 'Error generating token'));
 }
+};
+const logInUser = async (req : Request,res : Response,next: NextFunction) => {
+    res.json({message: 'ok user'})
 }
-export {CreateUser};
+export {CreateUser, logInUser};

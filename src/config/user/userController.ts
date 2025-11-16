@@ -54,6 +54,25 @@ try {
 }
 };
 const logInUser = async (req : Request,res : Response,next: NextFunction) => {
-    res.json({message: 'ok user'})
+    const {email, password} = req.body;
+    if (!email ||!password) {
+        return next(createHttpError(400, 'All fields are required'));
+    }
+
+    const user = await userModle.findOne({ email });
+    if (!user) {
+        return next(createHttpError(401, 'user not found'));
+    }
+    const passwordMatch = await bcrypt.compare(password, user.password);
+    if (!passwordMatch) {
+        return next(createHttpError(401, 'Invalid credentials'));
+    }
+    //create accesstoken
+    const token = sign({
+    sub: user._id}, 
+    config.jwtSecret as string,
+    {expiresIn:'7d'}
+);
+    res.json({accessToken: token})
 }
 export {CreateUser, logInUser};

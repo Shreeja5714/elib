@@ -1,11 +1,11 @@
-import { NextFunction, Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import createHttpError from "http-errors";
 import userModle from "./userModle.ts";
 import bcrypt from 'bcrypt';
 import pkg from 'jsonwebtoken';
 const { sign } = pkg;
 import { config } from "../config.ts";
-import { User } from "./usertype.ts";
+import type { User } from "./usertype.ts";
 const CreateUser = async (req : Request,res : Response,next: NextFunction) => {
     
     const {name, email, password} = req.body;

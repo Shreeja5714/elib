@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction } from "express";
 import { HttpError } from "http-errors";
 import { config } from "../config/config.ts";
 

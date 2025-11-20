@@ -1,11 +1,17 @@
 import express from 'express';
 import multer from 'multer';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createBook } from './bookController.ts';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 const bookRouter = express.Router();
+
+// Store uploaded files under the project root: ./public/data/uploads
 const upload = multer({ 
-    dest: path.resolve(__dirname, '../../public/data/uploads '),
+    dest: path.resolve(__dirname, '../../../public/data/uploads'),
     limits: { fileSize: 3e7 }, //30MB
 });
 //router

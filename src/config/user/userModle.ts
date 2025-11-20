@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { User } from "./usertype.ts";
+import type { User } from "./usertype.ts";
 
 const userSchema = new mongoose.Schema<User>({
     name:{

@@ -1,4 +1,4 @@
-import { User } from "../user/usertype";
+import type { User } from "../user/usertype.ts";
 
 export interface Book {
     _id: string;

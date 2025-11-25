@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { Book } from "./bookTypes.ts";
+import type { Book } from "./bookTypes.ts";
 const bookSchema = new mongoose.Schema<Book>({
     title: { type: String, required: true },
     author: { type: mongoose.Schema.Types.ObjectId, required: true },

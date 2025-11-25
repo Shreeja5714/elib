@@ -6,6 +6,7 @@ import createHttpError from "http-errors";
 // 1. Import necessary functions for ES Modules
 import { fileURLToPath } from "node:url";
 import bookModel from "./bookModel.ts";
+import { AuthRequest } from "src/middleware/authinticate.ts";
 
 // Resolve uploads directory relative to this file to: ./public/data/uploads at project root
 const uploadDirUrl = new URL("../../../public/data/uploads", import.meta.url);
@@ -44,15 +45,12 @@ const createBook = async (req: Request, res: Response, next: NextFunction) => {
             folder: "books-pdfs",
             format: "pdf",
         });
-        console.log("Book upload successful:", bookUploadResult.secure_url);    
-        console.log("Upload successful:", uploadResult.secure_url);
-        //@ts-ignore
-        console.log("userId:", req.userId);
-        
+        const _req = req as AuthRequest;
+
         const newBook = await bookModel.create({
             title: req.body.title,
             genre: req.body.genre,
-            author: "69187aece5504b45091ca3a9", // Assuming req.userId holds the authenticated user's ID
+            author: _req.userId, // Assuming req.userId holds the authenticated user's ID
             coverImage: uploadResult.secure_url,
             file: bookUploadResult.secure_url,
         });

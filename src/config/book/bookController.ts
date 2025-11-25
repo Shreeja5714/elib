@@ -46,6 +46,8 @@ const createBook = async (req: Request, res: Response, next: NextFunction) => {
         });
         console.log("Book upload successful:", bookUploadResult.secure_url);    
         console.log("Upload successful:", uploadResult.secure_url);
+        //@ts-ignore
+        console.log("userId:", req.userId);
         
         const newBook = await bookModel.create({
             title: req.body.title,

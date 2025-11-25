@@ -3,6 +3,7 @@ import multer from 'multer';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createBook } from './bookController.ts';
+import authenticate from '../../middleware/authinticate.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,7 +16,9 @@ const upload = multer({
     limits: { fileSize: 3e7 }, //30MB
 });
 //router
-bookRouter.post('/', upload.fields([
+bookRouter.post('/',
+    authenticate,
+      upload.fields([
     { name: 'coverImage', maxCount: 1 },
     { name: 'file', maxCount: 1 }
 ]),createBook);

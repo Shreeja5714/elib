@@ -2,7 +2,7 @@ import express from 'express';
 import multer from 'multer';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createBook } from './bookController.ts';
+import { createBook, updateBook } from './bookController.ts';
 import authenticate from '../../middleware/authinticate.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -22,4 +22,11 @@ bookRouter.post('/',
     { name: 'coverImage', maxCount: 1 },
     { name: 'file', maxCount: 1 }
 ]),createBook);
+
+bookRouter.patch('/:bookId',
+    authenticate,
+      upload.fields([
+    { name: 'coverImage', maxCount: 1 },
+    { name: 'file', maxCount: 1 }
+]),updateBook);
 export default bookRouter;

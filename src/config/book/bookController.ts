@@ -76,4 +76,98 @@ const createBook = async (req: Request, res: Response, next: NextFunction) => {
     }
 };
 
-export { createBook };
+const updateBook = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const { title, genre } = req.body;
+        const bookId = req.params.bookId; // Fixed: removed destructuring
+        
+        // Find the book by ID
+        const book = await bookModel.findOne({ _id: bookId });
+        if (!book) {
+            return next(createHttpError(404, "Book not found"));
+        }
+        
+        // Check access rights
+        const _req = req as AuthRequest;
+        if (book.author.toString() !== _req.userId) {
+            return next(createHttpError(403, "You do not have permission to update this book"));
+        }
+        
+        // Check if files exist
+        const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+        let completeCoverImage = "";
+        
+        if (files?.coverImage?.[0]) {
+            const coverImage = files.coverImage[0];
+            const mimeType = coverImage.mimetype.split("/")[1];
+            const filePath = path.join(uploadDir, coverImage.filename); // Fixed: use path.join
+            
+            // Upload new cover image
+            const uploadResult = await cloudinary.uploader.upload(filePath, {
+                folder: "book-covers",
+                filename_override: coverImage.filename,
+                ...(mimeType && { format: mimeType }), // Only add format if mimeType exists
+            });
+            
+            completeCoverImage = uploadResult.secure_url;
+            
+            // Delete old cover image from Cloudinary if exists
+            if (book.coverImage) {
+                const publicId = book.coverImage.split('/').slice(-2).join('/').split('.')[0];
+                await cloudinary.uploader.destroy(`book-covers/${publicId}`);
+            }
+            
+            // Delete local file
+            await fs.promises.unlink(filePath);
+        }
+        
+        // Check if book file exists
+        let completeBookFile = "";
+        if (files?.file?.[0]) {
+            const bookFile = files.file[0];
+            const bookFilePath = path.join(uploadDir, bookFile.filename); // Fixed: use path.join
+            
+            // Upload new book PDF
+            const bookUploadResult = await cloudinary.uploader.upload(bookFilePath, {
+                resource_type: "raw",
+                folder: "book-pdfs",
+                filename_override: bookFile.filename,
+                format: "pdf",
+            });
+            
+            completeBookFile = bookUploadResult.secure_url;
+            
+            // Delete old PDF from Cloudinary if exists
+            if (book.file) {
+                const publicId = book.file.split('/').slice(-2).join('/').split('.')[0];
+                await cloudinary.uploader.destroy(`book-pdfs/${publicId}`, { resource_type: "raw" });
+            }
+            
+            // Delete local file
+            await fs.promises.unlink(bookFilePath);
+        }
+        
+        // Update book in database
+        const updatedBook = await bookModel.findOneAndUpdate(
+            { _id: bookId },
+            {
+                title: title || book.title, // Keep old value if not provided
+                genre: genre || book.genre,
+                coverImage: completeCoverImage || book.coverImage,
+                file: completeBookFile || book.file,
+            },
+            { new: true }
+        );
+        
+        res.status(200).json({
+            message: "Book updated successfully",
+            data: updatedBook
+        });
+        
+    } catch (error) {
+        console.error("Update error:", error);
+        return next(createHttpError(500, "Error updating book"));
+    }
+};
+
+export { createBook , updateBook};

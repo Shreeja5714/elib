@@ -2,7 +2,7 @@ import express from 'express';
 import multer from 'multer';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createBook, updateBook, listBooks} from './bookController.ts';
+import { createBook, updateBook, listBooks, getSingleBooks} from './bookController.ts';
 import authenticate from '../../middleware/authinticate.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -31,4 +31,5 @@ bookRouter.patch('/:bookId',
 ]),updateBook);
 
 bookRouter.get('/',listBooks);
+bookRouter.get('/:bookId',getSingleBooks);
 export default bookRouter;

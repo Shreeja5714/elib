@@ -184,4 +184,21 @@ const listBooks = async (req: Request, res: Response, next: NextFunction) => {
     }
 };
 
-export { createBook , updateBook, listBooks};
+const getSingleBooks = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const bookId = req.params.bookId;
+        const book = await bookModel.findById(bookId).populate('author', 'name email');  
+        if (!book) {
+            return next(createHttpError(404, "Book not found"));
+        }
+        res.status(200).json({
+            message: "Book retrieved successfully",
+            data: book
+        }); 
+    } catch (error) {
+        console.error("Get book error:", error);
+        return next(createHttpError(500, "Error retrieving book"));
+    }
+};
+
+export { createBook , updateBook, listBooks, getSingleBooks};

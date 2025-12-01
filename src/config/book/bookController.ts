@@ -139,7 +139,7 @@ const updateBook = async (req: Request, res: Response, next: NextFunction) => {
             
             // Delete old PDF from Cloudinary if exists
             if (book.file) {
-                const publicId = book.file.split('/').slice(-2).join('/').split('.')[0];
+                const publicId = book.file.split('/').slice(-2).join('/');
                 await cloudinary.uploader.destroy(`book-pdfs/${publicId}`, { resource_type: "raw" });
             }
             
@@ -201,4 +201,31 @@ const getSingleBooks = async (req: Request, res: Response, next: NextFunction) =
     }
 };
 
-export { createBook , updateBook, listBooks, getSingleBooks};
+const deleteBook = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const bookId = req.params.bookId;
+        const book = await bookModel.findById(bookId);
+        if (!book) {
+            return next(createHttpError(404, "Book not found"));
+        }
+        const _req = req as AuthRequest;
+        if (book.author.toString() !== _req.userId) {
+            return next(createHttpError(403, "You do not have permission to delete this book"));
+        }
+        try {
+        const coverpublicId = book.coverImage.split('/').slice(-2).join('/').split('.')[0];
+        await cloudinary.uploader.destroy(`book-covers/${coverpublicId}`);
+        const bookpublicId = book.file.split('/').slice(-2).join('/');
+        await cloudinary.uploader.destroy(`book-pdfs/${bookpublicId}`, { resource_type: "raw" });
+        } catch (error) {
+            console.error("Error deleting files from Cloudinary:", error);
+        }
+        await bookModel.deleteOne({ _id: bookId });
+        res.sendStatus(204);
+    } catch (error) {
+        console.error("Delete book error:", error);
+        return next(createHttpError(500, "Error deleting book"));
+    }
+}; 
+
+export { createBook , updateBook, listBooks, getSingleBooks, deleteBook};

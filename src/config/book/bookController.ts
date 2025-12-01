@@ -170,4 +170,18 @@ const updateBook = async (req: Request, res: Response, next: NextFunction) => {
     }
 };
 
-export { createBook , updateBook};
+const listBooks = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const books = await bookModel.find().populate('author', 'name email');  
+        res.status(200).json({
+            message: "Books retrieved successfully",
+            data: books
+        });
+    }
+    catch (error) {
+        console.error("Get books error:", error);
+        return next(createHttpError(500, "Error retrieving books"));
+    }
+};
+
+export { createBook , updateBook, listBooks};
